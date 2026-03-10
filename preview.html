@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Solfege Cue Logger</title>
+<style>
+body{font-family:sans-serif;padding:40px;background:#111;color:#fff}
+button{font-size:20px;margin:5px;padding:10px 20px}
+#log{margin-top:20px}
+</style>
+</head>
+
+<body>
+
+<h2>Solfege Cue Logger</h2>
+
+<input type="file" id="audioFile">
+<br><br>
+
+<audio id="audio" controls></audio>
+
+<p>
+Keys:
+1=Do 2=Re 3=Mi 4=Fa 5=Sol 6=La 7=Ti
+</p>
+
+<button onclick="exportCSV()">Export CSV</button>
+
+<div id="log"></div>
+
+<script>
+
+const notes = {
+"1":"Do",
+"2":"Re",
+"3":"Mi",
+"4":"Fa",
+"5":"Sol",
+"6":"La",
+"7":"Ti"
+}
+
+let log = []
+
+const audio = document.getElementById("audio")
+
+document.getElementById("audioFile").addEventListener("change", e=>{
+audio.src = URL.createObjectURL(e.target.files[0])
+})
+
+document.addEventListener("keydown", e=>{
+
+if(notes[e.key]){
+
+let time = audio.currentTime
+let note = notes[e.key]
+
+log.push({time,note})
+
+let div=document.createElement("div")
+div.innerText = time.toFixed(2)+"  "+note
+document.getElementById("log").appendChild(div)
+
+}
+
+})
+
+function exportCSV(){
+
+let csv="time,note\n"
+
+log.forEach(l=>{
+csv+=l.time+","+l.note+"\n"
+})
+
+let blob=new Blob([csv])
+let a=document.createElement("a")
+a.href=URL.createObjectURL(blob)
+a.download="cue_log.csv"
+a.click()
+
+}
+
+</script>
+
+</body>
+</html>
